@@ -10,8 +10,8 @@
     label = 'Microsoft Edge';
     target = 'https://microsoftedge.microsoft.com/addons/search/Vanish%20FX';
   } else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) {
-    label = 'Safari (Apple)';
-    target = 'https://apps.apple.com/us/search?term=Vanish%20FX';
+    label = 'Safari (Coming Soon)';
+    target = 'download.html#safari';
   }
 
   const detEl = document.getElementById('detectedBrowser');
@@ -26,8 +26,19 @@
     stackTitle.textContent = 'GET FOR ' + label.toUpperCase();
   }
 
-  // 2. Scroll-Triggered Reveal Animations
+  // 2. Scroll-Triggered Reveal Animations (mobile-safe low threshold + scroll fallback)
   const reveals = document.querySelectorAll('.reveal');
+  const revealVisible = () => {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    reveals.forEach((el) => {
+      if (el.classList.contains('in-view')) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh + 60) {
+        el.classList.add('in-view');
+      }
+    });
+  };
+
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(
       (entries) => {
@@ -38,9 +49,12 @@
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.02, rootMargin: '0px 0px -16px 0px' }
     );
     reveals.forEach((el) => io.observe(el));
+    window.addEventListener('scroll', revealVisible, { passive: true });
+    window.addEventListener('resize', revealVisible, { passive: true });
+    revealVisible();
   } else {
     reveals.forEach((el) => el.classList.add('in-view'));
   }
